@@ -1,0 +1,17 @@
+﻿--- DOCUMIND AI PIPELINE TEST ---
+1. Uploading PDF...
+   -> Uploaded successfully. ID: 948c3424-1f60-4b1b-b177-3450c51048c7
+2. Running Pipeline (OCR -> Clean -> PII -> Chunk -> Embed -> Chroma)...
+3. Pipeline Result Summary:
+   - OCR         : 6 pages, 26883 chars
+   - Cleaning    : 7.25% noise reduced
+   - PII Found   : 4 items hidden
+   - Chunks      : 109 overlapping text chunks
+   - Embeddings  : 109 vectors of dimension 384
+   - ChromaDB    : 109 chunks stored locally
+   - Total Time  : 2.299 seconds
+
+4. Testing Semantic Search for "data privacy"...
+   Result 1 : Score 60.7% | PR)....
+   Result 2 : Score 60.7% | PR)....
+--- TEST COMPLETE ---

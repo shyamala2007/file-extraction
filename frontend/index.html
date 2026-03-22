@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocuMind AI — Autonomous Document Processing</title>
+    <meta name="description"
+        content="AI-powered document processing pipeline: OCR, PII redaction, semantic search with ChromaDB and sentence-transformers." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+    <!-- ─── BACKGROUND ORBS ──────────────────────────────────────────────────── -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- ─── NAVBAR ───────────────────────────────────────────────────────────── -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <div class="brand-icon">⬡</div>
+            <span class="brand-name">DocuMind <span class="brand-ai">AI</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#upload-section" class="nav-link">Upload</a>
+            <a href="#search-section" class="nav-link">Search</a>
+            <a href="#docs-section" class="nav-link">Documents</a>
+            <a href="#analytics-section" class="nav-link">Analytics</a>
+            <a href="/api/docs" target="_blank" class="nav-link nav-api">API Docs ↗</a>
+        </div>
+        <div class="nav-status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Connecting…</span>
+        </div>
+    </nav>
+
+    <!-- ─── HERO ──────────────────────────────────────────────────────────────── -->
+    <header class="hero">
+        <div class="hero-badge">🏆 PS: AI01 — Autonomous Multi-Agent Pipeline</div>
+        <h1 class="hero-title">
+            Intelligent Document<br />
+            <span class="gradient-text">Processing Pipeline</span>
+        </h1>
+        <p class="hero-subtitle">
+            Upload PDFs → OCR extraction → PII redaction → Vector embeddings → Semantic search.<br />
+            Powered by Tesseract, sentence-transformers, and ChromaDB.
+        </p>
+        <div class="pipeline-flow">
+            <div class="flow-step" data-step="1">
+                <div class="flow-icon">📄</div>
+                <span>Upload PDF</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="2">
+                <div class="flow-icon">🔍</div>
+                <span>OCR Extract</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="3">
+                <div class="flow-icon">🧹</div>
+                <span>Clean Text</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="4">
+                <div class="flow-icon">🛡️</div>
+                <span>PII Redact</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="5">
+                <div class="flow-icon">🧠</div>
+                <span>Embed</span>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="6">
+                <div class="flow-icon">🗄️</div>
+                <span>ChromaDB</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <!-- ─── UPLOAD SECTION ───────────────────────────────────────────────────── -->
+        <section id="upload-section" class="section">
+            <div class="section-header">
+                <div class="section-icon">📤</div>
+                <div>
+                    <h2 class="section-title">Upload & Process</h2>
+                    <p class="section-desc">Drop a PDF to begin the AI pipeline</p>
+                </div>
+            </div>
+
+            <div class="card upload-card">
+                <!-- Drop Zone -->
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-content">
+                        <div class="drop-icon-wrap">
+                            <span class="drop-icon">📁</span>
+                        </div>
+                        <p class="drop-title">Drag & drop your PDF here</p>
+                        <p class="drop-sub">or click to browse</p>
+                        <input type="file" id="fileInput" accept=".pdf" hidden />
+                        <button class="btn btn-primary" id="browseBtn">Choose PDF</button>
+                    </div>
+                </div>
+
+                <!-- Selected file info -->
+                <div class="file-info hidden" id="fileInfo">
+                    <div class="file-card">
+                        <span class="file-icon-badge">📄</span>
+                        <div class="file-details">
+                            <p class="file-name" id="fileName">—</p>
+                            <p class="file-size" id="fileSize">—</p>
+                        </div>
+                        <button class="btn-clear" id="clearFile" title="Remove">✕</button>
+                    </div>
+                    <button class="btn btn-primary full-width" id="processBtn">
+                        <span class="btn-icon">⚡</span> Run Pipeline
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pipeline Progress -->
+            <div class="card hidden" id="progressCard">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+                    <h3 class="progress-title" style="margin-bottom:0">⚙️ Pipeline Running…</h3>
+                    <span
+                        style="font-family:var(--font-mono);font-size:0.82rem;color:var(--c-accent);background:var(--c-accent-dim);padding:0.2rem 0.7rem;border-radius:100px;border:1px solid rgba(34,211,238,0.3)">⏱
+                        <span id="liveTimer">0s</span></span>
+                </div>
+                <div class="steps-list" id="stepsList">
+                    <div class="step-item" id="s-upload">
+                        <div class="step-dot pending"></div>
+                        <span class="step-label">Uploading PDF</span>
+                        <span class="step-status"></span>
+                    </div>
+                    <div class="step-item" id="s-ocr">
+                        <div class="step-dot pending"></div>
+                        <span class="step-label">OCR Extraction</span>
+                        <span class="step-status"></span>
+                    </div>
+                    <div class="step-item" id="s-clean">
+                        <div class="step-dot pending"></div>
+                        <span class="step-label">Text Cleaning</span>
+                        <span class="step-status"></span>
+                    </div>
+                    <div class="step-item" id="s-pii">
+                        <div class="step-dot pending"></div>
+                        <span class="step-label">PII Redaction</span>
+                        <span class="step-status"></span>
+                    </div>
+                    <div class="step-item" id="s-embed">
+                        <div class="step-dot pending"></div>
+                        <span class="step-label">Generating Embeddings</span>
+                        <span class="step-status"></span>
+                    </div>
+                    <div class="step-item" id="s-store">
+                        <div class="step-dot pending"></div>
+                        <span class="step-label">Storing in ChromaDB</span>
+                        <span class="step-status"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline Results -->
+            <div class="card hidden" id="resultCard">
+                <div class="result-header">
+                    <div class="result-badge success">✅ Pipeline Complete</div>
+                    <span class="result-time" id="resultTime"></span>
+                </div>
+                <div class="metrics-grid" id="metricsGrid"></div>
+
+                <div class="pii-section hidden" id="piiSection">
+                    <h4 class="sub-title">🛡️ PII Findings</h4>
+                    <div class="pii-badges" id="piiBadges"></div>
+                </div>
+
+                <div class="preview-section">
+                    <h4 class="sub-title">📝 Redacted Text Preview</h4>
+                    <div class="text-preview" id="textPreview"></div>
+                </div>
+            </div>
+
+            <!-- Error Card -->
+            <div class="card error-card hidden" id="errorCard">
+                <div class="error-icon">❌</div>
+                <p class="error-msg" id="errorMsg"></p>
+                <button class="btn btn-secondary" id="retryBtn">Try Again</button>
+            </div>
+        </section>
+
+        <!-- ─── SEARCH SECTION ───────────────────────────────────────────────────── -->
+        <section id="search-section" class="section">
+            <div class="section-header">
+                <div class="section-icon">🔎</div>
+                <div>
+                    <h2 class="section-title">Semantic Search</h2>
+                    <p class="section-desc">Query documents with natural language</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" class="search-input"
+                        placeholder="e.g. 'data privacy policy' or 'employee salary information'…" />
+                    <select id="topKSelect" class="select-input" title="Number of results">
+                        <option value="3">Top 3</option>
+                        <option value="5" selected>Top 5</option>
+                        <option value="10">Top 10</option>
+                    </select>
+                    <button class="btn btn-primary" id="searchBtn">Search</button>
+                </div>
+                <div class="search-hint">
+                    Powered by <code>all-MiniLM-L6-v2</code> embeddings + ChromaDB cosine similarity
+                </div>
+
+                <div id="searchResults" class="search-results hidden"></div>
+                <div class="search-empty" id="searchEmpty" hidden>
+                    <p>No results found. Try a different query or upload more documents.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── DOCUMENTS SECTION ────────────────────────────────────────────────── -->
+        <section id="docs-section" class="section">
+            <div class="section-header">
+                <div class="section-icon">🗄️</div>
+                <div>
+                    <h2 class="section-title">Stored Documents</h2>
+                    <p class="section-desc">ChromaDB vector store contents</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-toolbar">
+                    <button class="btn btn-secondary" id="refreshDocsBtn">↻ Refresh</button>
+                    <div class="stats-inline" id="statsInline">—</div>
+                </div>
+                <div id="docsList" class="docs-list"></div>
+            </div>
+        </section>
+
+        <!-- ─── ANALYTICS SECTION ────────────────────────────────────────────────── -->
+        <section id="analytics-section" class="section">
+            <div class="section-header">
+                <div class="section-icon">📊</div>
+                <div>
+                    <h2 class="section-title">Global Analytics</h2>
+                    <p class="section-desc">PII redacted across all processed documents</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="metrics-grid" id="analyticsGrid">
+                    <!-- Analytics cards injected via JS -->
+                </div>
+                <!-- Simple CSS bar chart or breakdown container -->
+                <div id="analyticsBreakdown" style="margin-top:2rem;display:flex;flex-wrap:wrap;gap:1rem;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ─── MODAL: DOCUMENT VIEWER ────────────────────────────────────────────── -->
+    <div id="docModal" class="modal hidden">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h3 id="modalDocTitle" class="section-title">Document View</h3>
+                <button id="closeModalBtn" class="btn-clear" style="font-size:1.5rem">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalDocText" class="text-preview"
+                    style="max-height:60vh; white-space:pre-wrap; font-size:0.85rem">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── FOOTER ────────────────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <p>DocuMind AI &mdash; PS: AI01 Autonomous Multi-Agent Document Processing Pipeline</p>
+        <p class="footer-sub">FastAPI · Tesseract OCR · sentence-transformers · ChromaDB</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

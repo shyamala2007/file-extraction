@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pytesseract
+pdf2image
+pillow
+sentence-transformers
+chromadb
+python-multipart
+PyPDF2
